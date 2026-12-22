@@ -3,52 +3,57 @@ main = "src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true
 
-
 [observability]
 enabled = true
 
+#[[d1_databases]]
+#binding = "db"			# D1 binding name; do not change
+#database_name = ""		# D1 database name
+#database_id = ""		# D1 database id
 
-[[d1_databases]]
-binding = "db"
-database_name = "mail_db"
-database_id = "c5b1285c-8484-4b0b-a36e-58f62863ef1f"
-
-
-[[kv_namespaces]]
-binding = "kv"
-id = "6fc4701e235a49aba1fa70fe901ff3a9"
-
+#[[kv_namespaces]]
+#binding = "kv"			# KV binding name; do not change
+#id = ""					# KV namespace id
 
 #[[r2_buckets]]
-#binding = "r2"
-#bucket_name = ""
-
+#binding = "r2"			# R2 binding name; do not change
+#bucket_name = ""		# R2 bucket name
 
 #[[send_email]]
-#name = "email"
+#name = "email"			# Cloudflare Email Sending; used first if configured
 
+[[send_email]]
+name = "forward"		# Forward in-app mail to other verified addresses; not limited to one address
 
 [ai]
 binding = "ai"
 
-
 [assets]
-binding = "assets"
-directory = "./dist"
+binding = "assets"		# Assets binding name; do not change
+directory = "./dist"	# Built Vue assets directory, default dist
 not_found_handling = "single-page-application"
-run_worker_first = true
-
+run_worker_first = [ "/api/*", "/oss/*", "/static/*", "/attachments/*", "/proxy", "/realtime" ]
 
 [triggers]
-crons = ["0 16 * * *"]
+crons = ["0 * * * *"]	# Hourly cron; resetDaySendCount only runs at UTC 0
+
+[[durable_objects.bindings]]
+name = "ws"
+class_name = "MailHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MailHub"]
 
 
 [vars]
-domain = ["haoyangmaoedu.dpdns.org"]
-admin = "admin@haoyangmaoedu.dpdns.org"
-admin_password = "P@55word"
-jwt_secret = "9sK7dP2vR5zQ8bN3xG1jT6mC0aF4hL9wY2uE7rB5kD8sJ0nX3qZ6gV1cM4tH7lW2yU5eR8bK0dS3jN6xG1pT9mC4fH7lW2yU5eR8bK0dS3jN6xG1pT9mC4f"
-
+#ai_model = ""			# AI model; defaults to @cf/meta/llama-3.1-8b-instruct-fast
+#analysis_cache = false			# Enable analytics cache
+#orm_log = false			# SQL logging
+#domain = []				# Mail domains; multiple allowed, e.g. ["example1.com","example2.com"]
+#admin = ""					# Admin email, e.g. admin@example.com
+#password = ""				# Admin password; used on init if the admin user does not exist
+#jwt_secret = ""			# JWT secret; any random string
 
 [build]
 command = "pnpm --prefix ../mail-vue install && pnpm --prefix ../mail-vue run build"
